@@ -1,0 +1,46 @@
+name: Build, Test and Publish
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+    branches: [ main ]
+  workflow_dispatch:
+
+jobs:
+  build-test-publish:
+    name: Build, Test & Publish (Windows x64)
+    runs-on: windows-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup .NET 10 SDK
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '10.0.x'
+
+      - name: Restore dependencies
+        run: dotnet restore
+
+      - name: Build solution (Release)
+        run: dotnet build --no-restore --configuration Release
+
+      - name: Run all tests
+        run: dotnet test --no-build --configuration Release --verbosity normal
+
+      - name: Publish WPF Desktop App (win-x64)
+        run: >
+          dotnet publish src/EnterpriseKnowledgeAssistant.Presentation.Wpf/EnterpriseKnowledgeAssistant.Presentation.Wpf.csproj
+          --configuration Release
+          --runtime win-x64
+          --self-contained false
+          --output ./publish/win-x64
+
+      - name: Upload published artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: EnterpriseKnowledgeAssistant-win-x64
+          path: ./publish/win-x64
+          retention-days: 30
