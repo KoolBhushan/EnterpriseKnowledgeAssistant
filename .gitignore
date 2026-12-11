@@ -1,0 +1,20 @@
+# .NET build artifacts
+bin/
+obj/
+TestResults/
+*.user
+*.suo
+.vs/
+.vscode/
+
+# Local SQLite databases & vector stores
+*.db
+*.db-shm
+*.db-wal
+
+# Local sample/dataset files
+data/
+
+# OS files
+Thumbs.db
+.DS_Store
